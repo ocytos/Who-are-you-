@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>acceso detectado</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  background:#000;
+  color:#00ff41;
+  font-family:'Share Tech Mono',monospace;
+  font-size:13px;
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor:default;
+}
+
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,65,0.015) 2px,rgba(0,255,65,0.015) 4px);
+  pointer-events:none;
+  z-index:1;
+}
+
+.scanline{
+  position:fixed;
+  top:-100%;
+  left:0;right:0;
+  height:8px;
+  background:linear-gradient(transparent,rgba(0,255,65,0.08),transparent);
+  animation:scan 4s linear infinite;
+  z-index:2;
+  pointer-events:none;
+}
+
+@keyframes scan{0%{top:-5%}100%{top:105%}}
+
+.wrap{
+  position:relative;
+  z-index:3;
+  max-width:680px;
+  margin:0 auto;
+  padding:40px 20px 60px;
+}
+
+.header{
+  margin-bottom:48px;
+}
+
+.top-line{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:6px;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.sys-label{
+  font-size:11px;
+  color:#006b1a;
+  letter-spacing:.1em;
+}
+
+.author{
+  font-size:11px;
+  color:#006b1a;
+}
+
+.author a{color:#00ff41;text-decoration:none}
+.author a:hover{text-decoration:underline}
+
+.title-block{
+  margin-top:20px;
+}
+
+.title-block .pre{
+  font-size:11px;
+  color:#006b1a;
+  letter-spacing:.15em;
+  margin-bottom:8px;
+}
+
+.big-title{
+  font-size:clamp(22px,5vw,36px);
+  color:#00ff41;
+  letter-spacing:.05em;
+  line-height:1.1;
+}
+
+.big-title .blink{
+  animation:blink .9s step-end infinite;
+}
+
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+.sub-title{
+  font-size:12px;
+  color:#006b1a;
+  margin-top:8px;
+  letter-spacing:.05em;
+}
+
+.divider{
+  border:none;
+  border-top:1px solid #003310;
+  margin:32px 0;
+}
+
+.scan-anim{
+  margin-bottom:40px;
+}
+
+.scan-label{
+  font-size:11px;
+  color:#006b1a;
+  margin-bottom:12px;
+  letter-spacing:.1em;
+}
+
+.progress-wrap{
+  height:2px;
+  background:#001a09;
+  border-radius:1px;
+  overflow:hidden;
+  margin-bottom:8px;
+}
+
+.progress-bar{
+  height:100%;
+  background:#00ff41;
+  width:0%;
+  transition:width .05s linear;
+  box-shadow:0 0 8px #00ff41;
+}
+
+.scan-status{
+  font-size:11px;
+  color:#006b1a;
+  min-height:16px;
+}
+
+.data-grid{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  opacity:0;
+  transition:opacity .5s;
+}
+
+.data-grid.show{opacity:1}
+
+.row{
+  display:grid;
+  grid-template-columns:180px 1fr;
+  gap:16px;
+  padding:10px 0;
+  border-bottom:1px solid #001a09;
+  align-items:start;
+}
+
+.row:last-child{border-bottom:none}
+
+.row-key{
+  font-size:11px;
+  color:#006b1a;
+  letter-spacing:.08em;
+  padding-top:1px;
+  white-space:nowrap;
+}
+
+.row-val{
+  color:#00ff41;
+  font-size:13px;
+  word-break:break-all;
+  line-height:1.5;
+}
+
+.row-val.typing::after{
+  content:'█';
+  animation:blink .6s step-end infinite;
+  margin-left:2px;
+}
+
+.row-val .tag{
+  display:inline-block;
+  font-size:10px;
+  padding:1px 6px;
+  border:1px solid #006b1a;
+  color:#006b1a;
+  border-radius:2px;
+  margin-left:8px;
+  vertical-align:middle;
+}
+
+.row-val .tag.red{border-color:#ff0000;color:#ff0000}
+.row-val .tag.yellow{border-color:#ffcc00;color:#ffcc00}
+
+.warning-box{
+  margin-top:40px;
+  border:1px solid #003310;
+  padding:20px;
+  opacity:0;
+  transition:opacity .6s;
+}
+
+.warning-box.show{opacity:1}
+
+.warn-title{
+  font-size:11px;
+  color:#006b1a;
+  letter-spacing:.15em;
+  margin-bottom:12px;
+}
+
+.warn-body{
+  font-size:12px;
+  color:#005215;
+  line-height:1.9;
+}
+
+.warn-body span{color:#00ff41}
+
+.footer{
+  margin-top:48px;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.footer-item{
+  font-size:10px;
+  color:#003310;
+  letter-spacing:.05em;
+}
+
+.footer-item span{color:#006b1a}
+
+.glitch{
+  position:relative;
+  display:inline-block;
+}
+
+.glitch::before,.glitch::after{
+  content:attr(data-text);
+  position:absolute;
+  top:0;left:0;
+  width:100%;
+  opacity:0;
+}
+
+.glitch:hover::before{
+  color:#ff0040;
+  left:2px;
+  opacity:.7;
+  animation:g1 .2s infinite;
+}
+
+.glitch:hover::after{
+  color:#00ffff;
+  left:-2px;
+  opacity:.7;
+  animation:g2 .2s infinite;
+}
+
+@keyframes g1{0%{clip-path:inset(20% 0 60% 0)}50%{clip-path:inset(60% 0 10% 0)}100%{clip-path:inset(40% 0 30% 0)}}
+@keyframes g2{0%{clip-path:inset(50% 0 20% 0)}50%{clip-path:inset(10% 0 70% 0)}100%{clip-path:inset(70% 0 5% 0)}}
+
+@media(max-width:480px){
+  .row{grid-template-columns:140px 1fr;gap:10px}
+  .row-key{font-size:10px}
+}
+</style>
+</head>
+<body>
+<div class="scanline"></div>
+<div class="wrap">
+
+  <div class="header">
+    <div class="top-line">
+      <div class="sys-label">SYS://OCYTO.MONITOR.V1</div>
+      <div class="author">by <a href="https://guns.lol/ocyto" target="_blank">@ocyto</a></div>
+    </div>
+    <div class="title-block">
+      <div class="pre">// ACCESO REGISTRADO</div>
+      <div class="big-title glitch" data-text="¿QUIÉN ERES TÚ?">¿QUIÉN ERES TÚ?<span class="blink">_</span></div>
+      <div class="sub-title">escaneando tu dispositivo...</div>
+    </div>
+  </div>
+
+  <div class="scan-anim">
+    <div class="scan-label">PROGRESO DEL ESCANEO</div>
+    <div class="progress-wrap"><div class="progress-bar" id="bar"></div></div>
+    <div class="scan-status" id="scanStatus">inicializando...</div>
+  </div>
+
+  <div class="data-grid" id="dataGrid">
+    <div class="row"><div class="row-key">IP PÚBLICA</div><div class="row-val typing" id="vIP">—</div></div>
+    <div class="row"><div class="row-key">PAÍS / CIUDAD</div><div class="row-val typing" id="vLoc">—</div></div>
+    <div class="row"><div class="row-key">ISP / ORG</div><div class="row-val typing" id="vISP">—</div></div>
+    <div class="row"><div class="row-key">VPN / PROXY</div><div class="row-val typing" id="vVPN">—</div></div>
+    <div class="row"><div class="row-key">ZONA HORARIA</div><div class="row-val typing" id="vTZ">—</div></div>
+    <div class="row"><div class="row-key">NAVEGADOR</div><div class="row-val typing" id="vBrowser">—</div></div>
+    <div class="row"><div class="row-key">SISTEMA OPERATIVO</div><div class="row-val typing" id="vOS">—</div></div>
+    <div class="row"><div class="row-key">RESOLUCIÓN</div><div class="row-val typing" id="vScreen">—</div></div>
+    <div class="row"><div class="row-key">IDIOMA</div><div class="row-val typing" id="vLang">—</div></div>
+    <div class="row"><div class="row-key">BATERÍA</div><div class="row-val typing" id="vBattery">—</div></div>
+    <div class="row"><div class="row-key">CORES CPU</div><div class="row-val typing" id="vCPU">—</div></div>
+    <div class="row"><div class="row-key">RAM APROX</div><div class="row-val typing" id="vRAM">—</div></div>
+    <div class="row"><div class="row-key">TOUCH SCREEN</div><div class="row-val typing" id="vTouch">—</div></div>
+    <div class="row"><div class="row-key">COOKIES</div><div class="row-val typing" id="vCookies">—</div></div>
+    <div class="row"><div class="row-key">DO NOT TRACK</div><div class="row-val typing" id="vDNT">—</div></div>
+    <div class="row"><div class="row-key">HORA LOCAL</div><div class="row-val" id="vTime">—</div></div>
+  </div>
+
+  <div class="warning-box" id="warnBox">
+    <div class="warn-title">// NOTA DEL SISTEMA</div>
+    <div class="warn-body">
+      esta página recolecta <span>datos públicos</span> que cualquier sitio web puede ver.<br>
+      no se guarda nada. no hay servidor. todo corre en tu navegador.<br>
+      si te sorprendió, imagina lo que hacen los sitios que <span>sí</span> guardan esto.
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-item">SESSION: <span id="fSession">—</span></div>
+    <div class="footer-item">TIMESTAMP: <span id="fTime">—</span></div>
+    <div class="footer-item"><a href="https://guns.lol/ocyto" target="_blank" style="color:#006b1a;text-decoration:none">guns.lol/ocyto</a></div>
+  </div>
+
+</div>
+
+<script>
+const steps=[
+  'detectando protocolo de red...',
+  'resolviendo IP pública...',
+  'consultando geolocalización...',
+  'analizando agente de usuario...',
+  'leyendo capacidades del dispositivo...',
+  'verificando VPN/proxy...',
+  'compilando perfil...',
+  'escaneo completado.',
+];
+
+let prog=0;
+const bar=document.getElementById('bar');
+const scanStatus=document.getElementById('scanStatus');
+
+function setProgress(p,msg){
+  bar.style.width=p+'%';
+  if(msg)scanStatus.textContent=msg;
+}
+
+function typeVal(id,val,delay){
+  return new Promise(res=>{
+    setTimeout(()=>{
+      const el=document.getElementById(id);
+      el.innerHTML=val;
+      el.classList.remove('typing');
+      res();
+    },delay);
+  });
+}
+
+function detectBrowser(ua){
+  if(ua.includes('Edg'))return'Microsoft Edge';
+  if(ua.includes('OPR')||ua.includes('Opera'))return'Opera';
+  if(ua.includes('Brave'))return'Brave';
+  if(ua.includes('Chrome')&&!ua.includes('Edg'))return'Google Chrome';
+  if(ua.includes('Firefox'))return'Mozilla Firefox';
+  if(ua.includes('Safari')&&!ua.includes('Chrome'))return'Safari';
+  return'Desconocido';
+}
+
+function detectOS(ua){
+  if(ua.includes('Windows NT 11.0')||ua.includes('Windows NT 10.0'))return ua.includes('Windows NT 10.0')?'Windows 10/11':'Windows';
+  if(ua.includes('Mac OS X'))return'macOS';
+  if(ua.includes('Android'))return'Android';
+  if(ua.includes('iPhone')||ua.includes('iPad'))return'iOS';
+  if(ua.includes('Linux'))return'Linux';
+  return'Desconocido';
+}
+
+function rndSession(){
+  return Math.random().toString(36).substring(2,10).toUpperCase();
+}
+
+async function main(){
+  document.getElementById('fSession').textContent=rndSession();
+  document.getElementById('fTime').textContent=new Date().toISOString();
+
+  setInterval(()=>{
+    document.getElementById('vTime').textContent=new Date().toLocaleTimeString('es');
+  },1000);
+
+  setProgress(5,steps[0]);
+  await new Promise(r=>setTimeout(r,600));
+
+  setProgress(15,steps[1]);
+
+  let ipData=null;
+  try{
+    const r=await fetch('https://ipapi.co/json/');
+    ipData=await r.json();
+  }catch{
+    try{
+      const r=await fetch('https://ip-api.com/json/');
+      ipData=await r.json();
+      if(ipData.query)ipData.ip=ipData.query;
+      if(ipData.regionName)ipData.region=ipData.regionName;
+    }catch{}
+  }
+
+  setProgress(40,steps[2]);
+  await new Promise(r=>setTimeout(r,400));
+
+  const ua=navigator.userAgent;
+  const browser=detectBrowser(ua);
+  const os=detectOS(ua);
+
+  setProgress(60,steps[3]);
+  await new Promise(r=>setTimeout(r,300));
+  setProgress(75,steps[4]);
+  await new Promise(r=>setTimeout(r,300));
+  setProgress(88,steps[5]);
+  await new Promise(r=>setTimeout(r,400));
+  setProgress(100,steps[7]);
+  await new Promise(r=>setTimeout(r,300));
+
+  document.getElementById('dataGrid').classList.add('show');
+
+  const ip=ipData?.ip||'no disponible';
+  const country=ipData?.country_name||ipData?.country||'';
+  const city=ipData?.city||'';
+  const region=ipData?.region||'';
+  const isp=ipData?.org||ipData?.isp||'no disponible';
+  const tz=ipData?.timezone||Intl.DateTimeFormat().resolvedOptions().timeZone||'no disponible';
+
+  let locStr=[city,region,country].filter(Boolean).join(', ')||'no disponible';
+
+  let vpnTag='';
+  if(ipData){
+    const isVPN=ipData.threat?.is_vpn||ipData.threat?.is_proxy||ipData.hosting||false;
+    if(isVPN)vpnTag='<span class="tag red">DETECTADO</span>';
+  }
+
+  const vpnVal=vpnTag?`sí ${vpnTag}`:`no detectado <span class="tag">LIMPIO</span>`;
+
+  const screen=`${window.screen.width}x${window.screen.height} (${window.devicePixelRatio}x DPR)`;
+  const lang=navigator.language||'desconocido';
+  const cookies=navigator.cookieEnabled?'habilitadas':'deshabilitadas';
+  const dnt=navigator.doNotTrack==='1'?'activado <span class="tag yellow">ON</span>':'desactivado';
+  const touch=navigator.maxTouchPoints>0?`sí (${navigator.maxTouchPoints} puntos)`:'no';
+  const cpu=navigator.hardwareConcurrency?`${navigator.hardwareConcurrency} núcleos`:'no disponible';
+  const ram=navigator.deviceMemory?`~${navigator.deviceMemory} GB`:'no disponible';
+
+  let battery='no disponible';
+  try{
+    const b=await navigator.getBattery();
+    const pct=Math.round(b.level*100);
+    const charging=b.charging?' ⚡ cargando':'';
+    battery=`${pct}%${charging}`;
+    if(pct<20)battery+=` <span class="tag red">BAJA</span>`;
+  }catch{}
+
+  const delay=120;
+  let d=0;
+  await typeVal('vIP',ip,d+=delay);
+  await typeVal('vLoc',locStr,d+=delay);
+  await typeVal('vISP',isp,d+=delay);
+  await typeVal('vVPN',vpnVal,d+=delay);
+  await typeVal('vTZ',tz,d+=delay);
+  await typeVal('vBrowser',browser,d+=delay);
+  await typeVal('vOS',os,d+=delay);
+  await typeVal('vScreen',screen,d+=delay);
+  await typeVal('vLang',lang,d+=delay);
+  await typeVal('vBattery',battery,d+=delay);
+  await typeVal('vCPU',cpu,d+=delay);
+  await typeVal('vRAM',ram,d+=delay);
+  await typeVal('vTouch',touch,d+=delay);
+  await typeVal('vCookies',cookies,d+=delay);
+  await typeVal('vDNT',dnt,d+=delay);
+
+  setTimeout(()=>{
+    document.getElementById('warnBox').classList.add('show');
+  },d+400);
+}
+
+main();
+</script>
+</body>
+</html>
